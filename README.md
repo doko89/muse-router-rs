@@ -99,6 +99,19 @@ curl http://127.0.0.1:8787/v1/responses \
 
 `assetgen-*` names (image models, not chat) are always rejected on chat endpoints.
 
+### Model capabilities
+
+Context window and output limits from the provider catalog. Neither the OpenAI nor the Anthropic models contract exposes these fields, so the models endpoints return identity fields only — clients rely on their own catalogs or manual config (for example Codex's `model_context_window`).
+
+| Models | Context window | Max output | Vision | Max effort |
+| --- | ---: | ---: | :---: | :--- |
+| `muse-spark-1.1` · `1.2` · `1.2-contributor` | 1,048,576 | 131,072 | yes | `xhigh` |
+| `muse-spark-1.3` · `1.3-contributor` | 1,048,576 | 131,072 | yes | `max` |
+| `muse-wonder-1.0` · `1.0-contributor` | 1,048,576 | 131,072 | yes | `max` |
+| `muse-ember-1.0` · `1.1` | not published | not published | no | `xhigh` |
+
+The router clamps `max_tokens` requests above 131,072 down to 131,072 for spark/wonder models instead of failing.
+
 ## 📡 Endpoints
 
 | Method & path | Purpose |
