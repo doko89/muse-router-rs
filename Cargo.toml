@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = ["crates/domain", "crates/application", "crates/adapters", "crates/server"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time"] }
+axum = "0.8"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["limit", "trace"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream", "json"] }
+bytes = "1"
+futures-util = "0.3"
+base64 = "0.22"
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+secrecy = "0.10"
+subtle = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+opt-level = 2

@@ -1,0 +1,6 @@
+/target
+.env
+credential.json
+config.toml
+*.db
+.DS_Store

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Muse Router banner">
+  <title>Muse Router</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1026"/>
+      <stop offset="55%" stop-color="#171233"/>
+      <stop offset="100%" stop-color="#0a2a3a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <circle cx="180" cy="60" r="260" fill="url(#glow1)"/>
+  <circle cx="1040" cy="340" r="280" fill="url(#glow2)"/>
+
+  <!-- decorative grid -->
+  <g stroke="#ffffff" stroke-opacity="0.05">
+    <path d="M0 100 H1200 M0 200 H1200 M0 300 H1200"/>
+    <path d="M200 0 V400 M400 0 V400 M600 0 V400 M800 0 V400 M1000 0 V400"/>
+  </g>
+
+  <!-- routing diagram: clients -> router -> upstream -->
+  <g stroke-linecap="round">
+    <path d="M120 130 C 260 130, 300 190, 420 196" fill="none" stroke="#818cf8" stroke-width="3" opacity="0.85"/>
+    <path d="M120 200 C 260 200, 300 200, 420 200" fill="none" stroke="#c084fc" stroke-width="3" opacity="0.85"/>
+    <path d="M120 270 C 260 270, 300 210, 420 204" fill="none" stroke="#22d3ee" stroke-width="3" opacity="0.85"/>
+    <path d="M540 200 C 680 200, 760 200, 890 200" fill="none" stroke="url(#accent)" stroke-width="4"/>
+  </g>
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#cbd5e1" text-anchor="middle">
+    <circle cx="104" cy="130" r="16" fill="#1e293b" stroke="#818cf8" stroke-width="2.5"/>
+    <text x="104" y="135">C</text>
+    <circle cx="104" cy="200" r="16" fill="#1e293b" stroke="#c084fc" stroke-width="2.5"/>
+    <text x="104" y="205">X</text>
+    <circle cx="104" cy="270" r="16" fill="#1e293b" stroke="#22d3ee" stroke-width="2.5"/>
+    <text x="104" y="275">A</text>
+    <text x="104" y="105">Claude</text>
+    <text x="104" y="175">Codex</text>
+    <text x="104" y="315">Agents</text>
+  </g>
+  <g>
+    <rect x="420" y="158" width="120" height="84" rx="16" fill="#111827" stroke="url(#accent)" stroke-width="3"/>
+    <path d="M480 178 l14 12 -14 12 -14 -12 z" fill="url(#accent)"/>
+    <text x="480" y="232" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e2e8f0">ROUTER</text>
+    <circle cx="915" cy="200" r="34" fill="#111827" stroke="#22d3ee" stroke-width="3"/>
+    <path d="M904 188 l11 12 -11 12 -11 -12 z" fill="url(#accent)"/>
+    <text x="915" y="168" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#cbd5e1">Meta Muse API</text>
+  </g>
+
+  <!-- title -->
+  <text x="600" y="330" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="2" fill="#f8fafc">MUSE ROUTER</text>
+  <text x="600" y="362" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" fill="#a5b4fc">One subscription. Every agent. — through one local Rust router.</text>
+</svg>
