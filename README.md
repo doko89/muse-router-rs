@@ -139,7 +139,7 @@ Workspace empat crate dengan dependensi satu arah: `domain → application → a
 | `crates/adapters` | Tiga dialek (parse + render + SSE encoder), validasi media, Meta client/payload, credential + mint, config TOML |
 | `crates/server` | Axum routes, auth token, CLI, health checks |
 
-Detail kontrak per dialek dan keputusan desainnya ada di [docs/TECH_STACK.md](docs/TECH_STACK.md).
+Kontrak per dialek dan keputusan desainnya kini hanya ada di kode dan test.
 
 ## 🛡️ Keamanan
 
