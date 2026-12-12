@@ -40,9 +40,10 @@ git clone https://github.com/doko89/muse-router-rs.git
 cd muse-router-rs
 cargo build --release
 
-# the router's own subscription credential file (chmod 600)
-mkdir -p ~/.muse-router
-# place {"oauthAccessToken":"...","apiKey":"..."} at ~/.muse-router/credential.json
+# device-code login: prints a URL + code to approve in any browser, then
+# mints the subscription key into ~/.muse-router/credential.json (mode 0600):
+./target/release/muse-router login
+# (already have a Muse CLI auth file?  muse-router login --from-muse-auth)
 
 MUSE_ROUTER_TOKEN=local-secret ./target/release/muse-router
 # listening on 127.0.0.1:8787
