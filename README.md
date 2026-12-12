@@ -10,27 +10,27 @@
 </p>
 
 <p align="center">
-  <b>Claude Code · Codex · API client generik</b> — satu proses lokal, satu port,<br>
-  yang membuat subscription <b>Muse Code</b> bisa dipakai oleh banyak agent sekaligus.
+  <b>Claude Code · Codex · generic API clients</b> — one local process, one port,<br>
+  that makes a <b>Muse Code</b> subscription usable by many agents at once.
 </p>
 
 ---
 
-## ✨ Kenapa router ini?
+## ✨ Why this router?
 
-Subscription Muse Code kamu sebenarnya bisa berbicara ke Meta Model API — tapi hanya Muse CLI yang tahu caranya. **Muse Router** menjadi penerjemah lokalnya:
+Your Muse Code subscription can actually talk to the Meta Model API — but only Muse CLI knows how. **Muse Router** is its local translator:
 
-- 🔀 **Tiga dialek, satu jalur** — Anthropic Messages, OpenAI Responses, dan Chat Completions semuanya diterjemahkan ke representasi kanonis, lalu satu panggilan streaming ke upstream Meta.
-- 🧭 **Mapping model otomatis** — `claude-*`, `gpt-5*`, termasuk tier `sol`/`terra`/`luna`, diarahkan ke model Muse yang setara. Nama yang kamu kirim tetap muncul di respons.
-- 🛠 **Tool-first design** — namespace tools Codex, custom tools (`functions.exec`, `apply_patch`), dan item `additional_tools` ditangani end-to-end; nama tool diproteksi dari penolakan attestation upstream.
-- 👁 **Media cerdas** — gambar ke model teks dialihkan otomatis ke model vision; audio/video/file ditolak secara eksplisit, tidak pura-pura diproses.
-- 🔐 **Hemat credential** — `apiKey` subscription dimint sekali (cache seumur proses, backoff saat 429), token lokal dijaga constant-time, bind non-loopback wajib token.
-- ⚡ **Streaming sejati** — SSE inkremental di ketiga dialek dengan encoder stateful masing-masing.
+- 🔀 **Three dialects, one path** — Anthropic Messages, OpenAI Responses, and Chat Completions are all translated into one canonical form, then a single streaming call to the Meta upstream.
+- 🧭 **Automatic model mapping** — `claude-*`, `gpt-5*`, including the `sol`/`terra`/`luna` tiers, are routed to their Muse equivalents. The name you sent is what gets echoed back.
+- 🛠 **Tool-first design** — Codex namespace tools, custom tools (`functions.exec`, `apply_patch`), and `additional_tools` items are handled end-to-end; tool names are protected from upstream attestation rejections.
+- 👁 **Smart media policy** — images sent to a text-only model are automatically rerouted to a vision model; audio/video/files are rejected explicitly instead of being silently faked.
+- 🔐 **Frugal with credentials** — the subscription `apiKey` is minted once (cached for the process lifetime, backoff on 429), the local token is checked in constant time, and non-loopback binds require a token.
+- ⚡ **True streaming** — incremental SSE in all three dialects, each with its own stateful encoder.
 
 ```text
 Claude Code ──┐
 Codex ────────┼──►  Muse Router (Rust/Axum)  ──►  Meta Model API (Responses)
-API clients ──┘        canonical ⇄ 3 dialek          apiKey subscription
+API clients ──┘        canonical ⇄ 3 dialects       subscription apiKey
 ```
 
 ## 🚀 Quick start
@@ -40,28 +40,28 @@ git clone https://github.com/doko89/muse-router-rs.git
 cd muse-router-rs
 cargo build --release
 
-# credential subscription milik router sendiri (chmod 600)
+# the router's own subscription credential file (chmod 600)
 mkdir -p ~/.muse-router
-# taruh {"oauthAccessToken":"...","apiKey":"..."} di ~/.muse-router/credential.json
+# place {"oauthAccessToken":"...","apiKey":"..."} at ~/.muse-router/credential.json
 
-MUSE_ROUTER_TOKEN=rahasia-lokal ./target/release/muse-router
-# listening di 127.0.0.1:8787
+MUSE_ROUTER_TOKEN=local-secret ./target/release/muse-router
+# listening on 127.0.0.1:8787
 ```
 
-Atau cukup tulis `.env` di working directory (lihat [.env.example](.env.example)):
+Or just put a `.env` in the working directory (see [.env.example](.env.example)):
 
 ```dotenv
 PORT=8787
-MUSE_ROUTER_TOKEN=rahasia-lokal
+MUSE_ROUTER_TOKEN=local-secret
 ```
 
-## 🔌 Hubungkan client-mu
+## 🔌 Connect your client
 
 **Claude Code**
 
 ```bash
 export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
-export ANTHROPIC_AUTH_TOKEN=rahasia-lokal
+export ANTHROPIC_AUTH_TOKEN=local-secret
 export ANTHROPIC_MODEL=claude-sonnet-4-5
 export ANTHROPIC_SMALL_FAST_MODEL=claude-haiku-4-5
 claude
@@ -84,80 +84,80 @@ env_key = "MUSE_ROUTER_TOKEN"
 
 ```bash
 curl http://127.0.0.1:8787/v1/responses \
-  -H "Authorization: Bearer rahasia-lokal" -H "content-type: application/json" \
-  -d '{"model":"gpt-5.6-sol","input":"Halo, router!"}'
+  -H "Authorization: Bearer local-secret" -H "content-type: application/json" \
+  -d '{"model":"gpt-5.6-sol","input":"Hello, router!"}'
 ```
 
-## 🗺️ Mapping model
+## 🗺️ Model mapping
 
-| Kamu mengirim | Upstream menerima |
+| You send | Upstream receives |
 | --- | --- |
 | `claude-opus-*` / `gpt-*-sol` | `muse-wonder-1.0` |
 | `claude-sonnet-*` / `gpt-*-terra` / `gpt-5*` | `muse-spark-1.3-contributor` |
 | `claude-haiku-*` / `gpt-*-luna` / `small` / `fast` | `muse-ember-1.1` |
-| `muse-*` (semua dialek) | diteruskan apa adanya |
+| `muse-*` (any dialect) | passed through unchanged |
 
-Nama `assetgen-*` (model gambar, bukan chat) selalu ditolak di endpoint chat.
+`assetgen-*` names (image models, not chat) are always rejected on chat endpoints.
 
-## 📡 Endpoint
+## 📡 Endpoints
 
-| Method & path | Fungsi |
+| Method & path | Purpose |
 | --- | --- |
 | `POST /v1/messages` · `POST /anthropic/v1/messages` | Anthropic Messages |
-| `GET /anthropic/v1/models` · `GET /anthropic/v1/models/{id}` | Model bentuk Anthropic |
-| `POST /v1/messages/count_tokens` | Estimasi kasar token input |
+| `GET /anthropic/v1/models` · `GET /anthropic/v1/models/{id}` | Anthropic-shaped model list/lookup |
+| `POST /v1/messages/count_tokens` | Rough input-token estimate |
 | `POST /v1/responses` | OpenAI Responses |
 | `POST /v1/chat/completions` | Chat Completions |
-| `GET /v1/models` | Katalog model (bentuk OpenAI) |
-| `GET /healthz` · `GET /readyz` | Liveness · kesiapan credential |
+| `GET /v1/models` | Model catalog (OpenAI shape) |
+| `GET /healthz` · `GET /readyz` | Liveness · credential readiness |
 
-Di luar MVP dan ditolak eksplisit: `GET /v1/responses/{id}`, `previous_response_id`, serta stored responses.
+Explicitly out of scope and rejected: `GET /v1/responses/{id}`, `previous_response_id`, and stored responses.
 
-## ⚙️ Konfigurasi
+## ⚙️ Configuration
 
-Flag CLI menang atas env proses, menang atas `.env`, menang atas config file, menang atas default.
+Precedence: CLI flag > process env > `.env` > config file > default.
 
 | Flag | Env | Default |
 | --- | --- | --- |
-| `--bind` | `MUSE_ROUTER_BIND` / `PORT` (`.env`) | `127.0.0.1:8787` |
+| `--bind` | `MUSE_ROUTER_BIND` / `PORT` (in `.env`) | `127.0.0.1:8787` |
 | `--config` | — | `~/.muse-router/config.toml`, else `./config.toml` |
 | `--credential-file` | — | `~/.muse-router/credential.json` |
-| `--local-token` | `MUSE_ROUTER_TOKEN` | kosong (hanya loopback) |
+| `--local-token` | `MUSE_ROUTER_TOKEN` | empty (loopback only) |
 | `--api-key` | `MUSE_ROUTER_API_KEY` | — |
 | `--upstream-base-url` | `MUSE_ROUTER_UPSTREAM_BASE_URL` | `https://api.meta.ai/v1` |
 
-Contoh config lengkap ada di [config/config.example.toml](config/config.example.toml). Bind non-loopback **wajib** token lokal — router menolak start tanpanya.
+A full example config lives in [config/config.example.toml](config/config.example.toml). Non-loopback binds **require** a local token — the router refuses to start without one.
 
-## 🧱 Arsitektur
+## 🧱 Architecture
 
-Workspace empat crate dengan dependensi satu arah: `domain → application → adapters → server`.
+A four-crate workspace with one-way dependencies: `domain → application → adapters → server`.
 
-| Crate | Isi |
+| Crate | Contents |
 | --- | --- |
-| `crates/domain` | Tipe kanonis, `CanonicalEvent`, error, port `ModelProvider`/`CredentialProvider` |
-| `crates/application` | Alias model, katalog kapabilitas, tool-name map, media policy, effort clamp, use case `RouteCompletion` |
-| `crates/adapters` | Tiga dialek (parse + render + SSE encoder), validasi media, Meta client/payload, credential + mint, config TOML |
-| `crates/server` | Axum routes, auth token, CLI, health checks |
+| `crates/domain` | Canonical types, `CanonicalEvent`, errors, `ModelProvider`/`CredentialProvider` ports |
+| `crates/application` | Model aliases, capability catalog, tool-name map, media policy, effort clamp, `RouteCompletion` use case |
+| `crates/adapters` | Three dialects (parse + render + SSE encoders), media validation, Meta client/payload, credential + mint, TOML config |
+| `crates/server` | Axum routes, token auth, CLI, health checks |
 
-Kontrak per dialek dan keputusan desainnya kini hanya ada di kode dan test.
+Per-dialect contracts and design decisions now live only in code and tests.
 
-## 🛡️ Keamanan
+## 🛡️ Security
 
-- Credential file dibaca dari disk lokal router sendiri (`0600` disarankan); repo ini **tidak** membawa credential apa pun — cek `.gitignore`.
-- Token lokal dibandingkan constant-time; header `Authorization` dan `x-api-key` sama-sama diterima.
-- URL gambar privat/loopback ditolak (upstream tidak bisa menjangkau localhost); gambar inline divalidasi sniff magic bytes dan batas ukuran.
-- Error upstream disanitasi sebelum dirender per dialek — body mentah dari Meta tidak diteruskan ke client.
+- Credentials are read from the router's own local file (`0600` recommended); this repo carries **no credentials at all** — see `.gitignore`.
+- The local token is compared in constant time; both `Authorization` and `x-api-key` headers are accepted.
+- Private/loopback image URLs are rejected (the upstream cannot reach your localhost); inline images are magic-byte sniffed and size-bounded.
+- Upstream errors are sanitized before being rendered per dialect — raw Meta response bodies are never forwarded to clients.
 
-## 🧪 Pengembangan
+## 🧪 Development
 
 ```bash
-cargo test --workspace          # unit + integration (mock upstream wiremock)
+cargo test --workspace          # unit + integration (wiremock upstream)
 cargo clippy --workspace --all-targets
 cargo fmt --all
 ```
 
-Integration test menjalankan router in-process melawan mock upstream untuk ketiga dialek, stream maupun non-stream. CI menjalankan format check, clippy `-D warnings`, dan seluruh test suite.
+Integration tests run the router in-process against a mock upstream for all three dialects, streaming and non-streaming. CI runs a format check, clippy with `-D warnings`, and the full test suite.
 
-## 📄 Lisensi
+## 📄 License
 
-MIT — lihat [LICENSE](LICENSE). Dibuat sebagai router lokal pribadi untuk subscription Muse Code; pastikan penggunaanmu sesuai ketentuan layanan yang berlaku.
+MIT — see [LICENSE](LICENSE). Built as a personal local router for a Muse Code subscription; make sure your use complies with the applicable terms of service.
