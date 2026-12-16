@@ -35,31 +35,8 @@ impl RouteCompletion {
         &self,
         mut req: CompletionRequest,
     ) -> Result<(CompletionRequest, ToolNameMap), DomainError> {
-        let mut resolved = model_alias::resolve(&req.client_model, &self.settings)?;
+        let resolved = model_alias::resolve(&req.client_model, &self.settings)?;
         req.model = resolved.upstream.clone();
-
-        // Vision fallback: a text-only model (e.g. ember) whose latest turn
-        // carries an image is rerouted to a vision model instead of being
-        // rejected. The client model echo is unchanged. Historical images
-        // alone do not reroute (they become placeholders in media_policy).
-        if !resolved.vision && media_policy::latest_turn_has_image(&req) {
-            let fallback = crate::model_catalog::lookup(&self.settings.default_model)
-                .filter(|info| info.vision)
-                .map(|info| info.id.to_string())
-                .unwrap_or_else(|| "muse-spark-1.3-contributor".to_string());
-            if let Some(info) = crate::model_catalog::lookup(&fallback) {
-                tracing::info!(
-                    from = %resolved.upstream,
-                    to = %fallback,
-                    "text-only model with latest-turn image rerouted to vision model"
-                );
-                resolved.upstream = fallback.clone();
-                resolved.vision = info.vision;
-                resolved.max_output_tokens = info.max_output_tokens;
-                resolved.max_effort = info.max_effort;
-                req.model = fallback;
-            }
-        }
 
         // Effort clamp (never send unsupported levels upstream).
         let clamped = req.effort.clamp_max(resolved.max_effort);
@@ -248,7 +225,7 @@ mod tests {
     }
 
     #[test]
-    fn ember_with_latest_image_reroutes_to_spark_historical_stays() {
+    fn ember_with_image_stays_on_ember() {
         struct Never;
         impl ModelProvider for Never {
             fn stream<'a>(
@@ -279,21 +256,21 @@ mod tests {
             detail: ImageDetail::Auto,
         };
 
-        // Latest-turn image on ember -> rerouted to spark contributor, image kept.
+        // Latest-turn image on ember -> stays ember (ember supports vision), image kept.
         let mut req = CompletionRequest::new("muse-ember-1.1");
         req.messages = vec![Message::new(
             Role::User,
             vec![ContentPart::text("look"), img()],
         )];
         let (prepared, _) = uc.prepare(req).unwrap();
-        assert_eq!(prepared.model, "muse-spark-1.3-contributor");
+        assert_eq!(prepared.model, "muse-ember-1.1");
         assert_eq!(prepared.client_model, "muse-ember-1.1");
         assert!(matches!(
             prepared.messages[0].parts[1],
             ContentPart::Image { .. }
         ));
 
-        // Historical image only -> stays ember, image becomes placeholder.
+        // Historical image -> also stays ember, image kept (not placeholder).
         let mut req = CompletionRequest::new("muse-ember-1.1");
         req.messages = vec![
             Message::new(Role::User, vec![img()]),
@@ -302,10 +279,10 @@ mod tests {
         ];
         let (prepared, _) = uc.prepare(req).unwrap();
         assert_eq!(prepared.model, "muse-ember-1.1");
-        assert_eq!(
+        assert!(matches!(
             prepared.messages[0].parts[0],
-            ContentPart::text("[image omitted: model does not support vision]")
-        );
+            ContentPart::Image { .. }
+        ));
 
         // Plain text on ember -> stays ember.
         let mut req = CompletionRequest::new("muse-ember-1.1");

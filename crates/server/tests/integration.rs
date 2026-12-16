@@ -241,7 +241,7 @@ async fn errors_model_image_and_shape() {
     .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 
-    // image on latest turn to text-only ember -> rerouted to spark vision upstream
+    // image on latest turn to ember (vision-capable) -> stays on ember upstream, image forwarded
     let png = {
         use base64::{Engine as _, engine::general_purpose::STANDARD};
         let mut v = b"\x89PNG\r\n\x1a\n".to_vec();
@@ -266,7 +266,11 @@ async fn errors_model_image_and_shape() {
     let received = upstream.received_requests().await.unwrap();
     assert_eq!(received.len(), 1);
     let up: serde_json::Value = serde_json::from_slice(&received[0].body).unwrap();
-    assert_eq!(up["model"], "muse-spark-1.3-contributor");
+    assert_eq!(up["model"], "muse-ember-1.1");
+    assert!(
+        serde_json::to_string(&up).unwrap().contains("image_url"),
+        "image must be forwarded to ember, not dropped: {up}"
+    );
 
     // private IP image URL rejected
     let (status, body) = call(

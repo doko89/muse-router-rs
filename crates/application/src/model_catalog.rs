@@ -54,13 +54,13 @@ pub const CATALOG: &[ModelInfo] = &[
     },
     ModelInfo {
         id: "muse-ember-1.0",
-        vision: false,
+        vision: true,
         max_output_tokens: None,
         max_effort: Effort::XHigh,
     },
     ModelInfo {
         id: "muse-ember-1.1",
-        vision: false,
+        vision: true,
         max_output_tokens: None,
         max_effort: Effort::XHigh,
     },
@@ -88,7 +88,8 @@ mod tests {
         assert!(lookup("muse-spark-1.3-contributor").unwrap().vision);
         assert_eq!(lookup("muse-spark-1.3").unwrap().max_effort, Effort::Max);
         assert_eq!(lookup("muse-spark-1.1").unwrap().max_effort, Effort::XHigh);
-        assert!(!lookup("muse-ember-1.1").unwrap().vision);
+        assert!(lookup("muse-ember-1.1").unwrap().vision);
+        assert!(lookup("muse-ember-1.0").unwrap().vision);
         assert!(lookup("assetgen-nano-1.0").is_none());
     }
 }

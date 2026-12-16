@@ -179,7 +179,7 @@ mod tests {
         );
         let luna = resolve("gpt-5.6-luna", &settings()).unwrap();
         assert_eq!(luna.upstream, "muse-ember-1.1");
-        assert!(!luna.vision);
+        assert!(luna.vision);
         assert_eq!(
             resolve("sol", &settings()).unwrap().upstream,
             "muse-wonder-1.0"

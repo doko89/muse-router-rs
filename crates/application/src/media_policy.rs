@@ -93,15 +93,6 @@ fn find_unsupported(parts: &[ContentPart]) -> Option<String> {
 /// - Vision model: pass through (detail `original` clamped to `auto`).
 /// - Text-only model: latest-turn images reject; historical images are
 ///   replaced by the deterministic placeholder at the same position.
-// True when the latest media-bearing turn (newest user message or the
-// trailing tool-result batch) contains an image. Used to reroute
-// text-only models to a vision model instead of rejecting the request.
-pub fn latest_turn_has_image(req: &CompletionRequest) -> bool {
-    latest_media_indices(req)
-        .iter()
-        .any(|&i| req.messages.get(i).is_some_and(msg_has_image))
-}
-
 pub fn apply(req: &mut CompletionRequest, vision: bool) -> Result<(), DomainError> {
     for m in &req.messages {
         if let Some(e) = find_unsupported(&m.parts) {

@@ -23,7 +23,7 @@ Your Muse Code subscription can actually talk to the Meta Model API — but only
 - 🔀 **Three dialects, one path** — Anthropic Messages, OpenAI Responses, and Chat Completions are all translated into one canonical form, then a single streaming call to the Meta upstream.
 - 🧭 **Automatic model mapping** — `claude-*`, `gpt-5*`, including the `sol`/`terra`/`luna` tiers, are routed to their Muse equivalents. The name you sent is what gets echoed back.
 - 🛠 **Tool-first design** — Codex namespace tools, custom tools (`functions.exec`, `apply_patch`), and `additional_tools` items are handled end-to-end; tool names are protected from upstream attestation rejections.
-- 👁 **Smart media policy** — images sent to a text-only model are automatically rerouted to a vision model; audio/video/files are rejected explicitly instead of being silently faked.
+- 👁 **Smart media policy** — every catalogued model (spark, wonder, and ember) accepts images; images sent to an unknown text-only `muse-*` name reject on the latest turn (historical ones become placeholders), and audio/video/files are rejected explicitly instead of being silently faked.
 - 🔐 **Frugal with credentials** — the subscription `apiKey` is minted once (cached for the process lifetime, backoff on 429), the local token is checked in constant time, and non-loopback binds require a token.
 - ⚡ **True streaming** — incremental SSE in all three dialects, each with its own stateful encoder.
 
@@ -109,7 +109,7 @@ Context window and output limits from the provider catalog. Neither the OpenAI n
 | `muse-spark-1.1` · `1.2` · `1.2-contributor` | 1,048,576 | 131,072 | yes | `xhigh` |
 | `muse-spark-1.3` · `1.3-contributor` | 1,048,576 | 131,072 | yes | `max` |
 | `muse-wonder-1.0` · `1.0-contributor` | 1,048,576 | 131,072 | yes | `max` |
-| `muse-ember-1.0` · `1.1` | not published | not published | no | `xhigh` |
+| `muse-ember-1.0` · `1.1` | not published | not published | yes | `xhigh` |
 
 The router clamps `max_tokens` requests above 131,072 down to 131,072 for spark/wonder models instead of failing.
 
